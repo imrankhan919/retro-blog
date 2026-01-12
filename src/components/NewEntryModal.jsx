@@ -1,9 +1,34 @@
-"use client"
-
 import { useState, useEffect } from "react"
-import { Plus, X } from "lucide-react"
+import { Edit, Plus, X } from "lucide-react"
+import { useDispatch, useSelector } from "react-redux"
 
-const NewEntryModal = () => {
+
+const NewEntryModal = ({ editMode = false }) => {
+
+    const { edit } = useSelector(state => state.blog)
+
+    const dispatch = useDispatch()
+
+    const [formData, setFormData] = useState({ title: "", description: "", author: "" })
+
+    const { title, description, author } = formData
+
+    const handleChange = (e) => {
+
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        })
+
+    }
+
+
+    const handleSubmit = (e) => {
+        e.preventDefault()
+        closeModal()
+    }
+
+
     const [isOpen, setIsOpen] = useState(false)
 
     const openModal = () => {
@@ -17,12 +42,11 @@ const NewEntryModal = () => {
     }
 
     useEffect(() => {
-        const handleEsc = (e) => {
-            if (e.key === "Escape") closeModal()
-        }
-        window.addEventListener("keydown", handleEsc)
-        return () => window.removeEventListener("keydown", handleEsc)
-    }, [])
+
+        setFormData(edit.blog)
+
+
+    }, [edit])
 
     return (
         <>
@@ -31,8 +55,20 @@ const NewEntryModal = () => {
                 onClick={openModal}
                 className="flex items-center bg-cyan-400 text-black font-bold uppercase tracking-widest hover:bg-cyan-300 hover:shadow-[0_0_15px_rgba(34,211,238,0.5)] h-12 px-6 transition-all duration-300 active:scale-95"
             >
-                <Plus className="mr-2 h-4 w-4" />
-                Create Entry
+                {
+                    editMode ? (
+                        <>
+                            <Edit className="mr-2 h-4 w-4" />
+                            Edit Entry
+                        </>
+                    ) : (
+                        <>
+                            <Plus className="mr-2 h-4 w-4" />
+                            Create Entry
+                        </>
+                    )
+                }
+
             </button>
 
             {/* Custom Modal Overlay */}
@@ -69,14 +105,14 @@ const NewEntryModal = () => {
 
                             <form
                                 className="space-y-6"
-                                onSubmit={(e) => {
-                                    e.preventDefault()
-                                    closeModal()
-                                }}
+                                onSubmit={handleSubmit}
                             >
                                 <div className="space-y-2">
                                     <label className="text-[10px] uppercase tracking-widest text-zinc-500 ml-1">Header // Title</label>
                                     <input
+                                        name="title"
+                                        value={title}
+                                        onChange={handleChange}
                                         className="w-full bg-white/5 border border-white/10 px-4 h-12 outline-none focus:border-cyan-400 transition-colors placeholder:text-zinc-700"
                                         placeholder="Neural Network Efficiency..."
                                     />
@@ -87,6 +123,9 @@ const NewEntryModal = () => {
                                         Data Stream // Description
                                     </label>
                                     <textarea
+                                        name="description"
+                                        value={description}
+                                        onChange={handleChange}
                                         className="w-full bg-white/5 border border-white/10 p-4 min-h-[120px] outline-none focus:border-cyan-400 transition-colors placeholder:text-zinc-700 resize-none"
                                         placeholder="Initialize record details..."
                                     />
@@ -96,6 +135,9 @@ const NewEntryModal = () => {
                                     <div className="space-y-2">
                                         <label className="text-[10px] uppercase tracking-widest text-zinc-500 ml-1">Source // Author</label>
                                         <input
+                                            name="author"
+                                            value={author}
+                                            onChange={handleChange}
                                             className="w-full bg-white/5 border border-white/10 px-4 h-12 outline-none focus:border-cyan-400 transition-colors placeholder:text-zinc-700"
                                             placeholder="Arch_V0"
                                         />
@@ -103,6 +145,9 @@ const NewEntryModal = () => {
                                     <div className="space-y-2">
                                         <label className="text-[10px] uppercase tracking-widest text-zinc-500 ml-1">Temporal // Date</label>
                                         <input
+                                            name="createdAt"
+                                            value={Date.now()}
+                                            onChange={handleChange}
                                             className="w-full bg-white/5 border border-white/10 px-4 h-12 outline-none focus:border-cyan-400 transition-colors"
                                             defaultValue="2026.01.02"
                                         />

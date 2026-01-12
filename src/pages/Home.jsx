@@ -1,6 +1,34 @@
-import React from 'react'
+import React, { useEffect } from 'react'
+import { useSelector } from 'react-redux'
+import Loader from '../components/Loader'
+import { toast } from 'react-toastify'
 
 const Home = () => {
+
+    const { blogs, isLoading, isError, message } = useSelector((state) => state.blog)
+
+
+    useEffect(() => {
+
+        if (isError && message) {
+            toast.error(message, {
+                position: "top-center",
+                theme: "dark",
+            })
+        }
+
+    }, [isError, message])
+
+
+
+    if (isLoading) {
+        return (
+            <Loader />
+        )
+    }
+
+
+
     return (
         <div className="min-h-screen flex flex-col items-center justify-between p-6 md:p-12 relative overflow-hidden bg-black text-white font-mono">
             {/* Background Grid Pattern */}
@@ -56,20 +84,15 @@ const Home = () => {
             </main>
 
             <section className="w-full grid grid-cols-1 md:grid-cols-3 gap-8 py-20 z-10 border-t border-white/5">
-                {[
-                    { title: "CRUD FLOW", desc: "Full lifecycle management of digital thoughts.", icon: "01" },
-                    { title: "RETRO UI", desc: "Minimalist terminal aesthetics for focus.", icon: "02" },
-                    { title: "FUTURE READY", desc: "Optimized for the next decade of web.", icon: "03" },
-                ].map((feature, i) => (
+                {blogs.map((blog) => (
                     <div
-                        key={i}
+                        key={blog._id}
                         className="backdrop-blur-md bg-white/5 border border-white/10 p-8 group hover:border-cyan-400/50 transition-colors"
                     >
-                        <div className="text-cyan-400 mb-4 font-mono text-sm opacity-50">[{feature.icon}]</div>
                         <h3 className="text-xl font-bold uppercase mb-2 tracking-tight group-hover:text-cyan-400 transition-colors">
-                            {feature.title}
+                            {blog.title}
                         </h3>
-                        <p className="text-zinc-500 text-xs leading-loose">{feature.desc}</p>
+                        <p className="text-zinc-500 text-xs leading-loose">{blog.description}</p>
                     </div>
                 ))}
             </section>
