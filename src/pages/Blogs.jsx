@@ -1,8 +1,10 @@
-import { useSelector } from "react-redux"
+import { useDispatch, useSelector } from "react-redux"
 import NewEntryModal from "../components/NewEntryModal"
 import { Link } from "react-router-dom"
 import { useEffect } from "react"
 import { toast } from "react-toastify"
+import Loader from "../components/Loader"
+import { getBlogs } from "../features/blogs/blogSlice"
 
 
 
@@ -11,8 +13,11 @@ const Blogs = () => {
 
     const { blogs, isLoading, isError, message } = useSelector((state) => state.blog)
 
+    const dispatch = useDispatch()
 
     useEffect(() => {
+
+        dispatch(getBlogs())
 
         if (isError && message) {
             toast.error(message, {
@@ -22,6 +27,19 @@ const Blogs = () => {
         }
 
     }, [isError, message])
+
+
+
+
+
+    if (isLoading) {
+        return (
+            <Loader />
+        )
+    }
+
+
+
 
 
 

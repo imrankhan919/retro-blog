@@ -1,6 +1,44 @@
-import React from 'react'
+import React, { useEffect } from 'react'
+import Loader from '../components/Loader'
+import { toast } from 'react-toastify'
+import { useNavigate } from 'react-router-dom'
+import { useSelector } from 'react-redux'
 
 const Login = () => {
+
+    const { user, userLoading, userSuccess, userError, userErrorMessage } = useSelector(state => state.auth)
+
+    const navigate = useNavigate()
+
+
+    useEffect(() => {
+
+        if (user) {
+            navigate("/")
+        }
+
+
+        if (userError && userErrorMessage) {
+            toast.error(userErrorMessage, {
+                position: "top-center",
+                theme: "dark",
+            })
+        }
+
+
+
+    }, [user, userError, userErrorMessage])
+
+    if (userLoading) {
+        return (
+            <Loader />
+        )
+    }
+
+
+
+
+
     return (
         <div className="min-h-screen flex items-center justify-center p-6 font-mono relative overflow-hidden bg-black text-white">
             {/* Background decoration */}

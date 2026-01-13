@@ -1,17 +1,50 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import NewEntryModal from '../components/NewEntryModal'
-import { edit } from '../features/blogs/blogSlice'
+import { edit, getBlog } from '../features/blogs/blogSlice'
+import Loader from '../components/Loader'
+import { toast } from 'react-toastify'
+import { useParams } from 'react-router-dom'
 
 const SingleBlog = () => {
 
-    const { blog } = useSelector(state => state.blog)
+    const { blog, isLoading, isSuccess, isError, message } = useSelector(state => state.blog)
 
+    const { id } = useParams()
     const dispatch = useDispatch()
 
     const handleEdit = () => {
         dispatch(edit(blog))
     }
+
+
+    useEffect(() => {
+
+        dispatch(getBlog(id))
+
+        if (isError && message) {
+            toast.error(message, {
+                position: "top-center",
+                theme: "dark",
+            })
+        }
+
+    }, [isError, message, id])
+
+
+
+
+
+    if (isLoading) {
+        return (
+            <Loader />
+        )
+    }
+
+
+
+
+
 
     return (
         <div className="min-h-screen bg-black text-white p-6 md:p-12 font-mono">

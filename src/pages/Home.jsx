@@ -1,14 +1,19 @@
 import React, { useEffect } from 'react'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
 import Loader from '../components/Loader'
 import { toast } from 'react-toastify'
+import { getBlogs } from '../features/blogs/blogSlice'
+import Header from '../components/Header'
 
 const Home = () => {
 
     const { blogs, isLoading, isError, message } = useSelector((state) => state.blog)
 
+    const dispatch = useDispatch()
 
     useEffect(() => {
+
+        dispatch(getBlogs())
 
         if (isError && message) {
             toast.error(message, {
@@ -41,14 +46,7 @@ const Home = () => {
                 }}
             />
 
-            <header className="w-full flex justify-between items-center z-10">
-                <div className="text-xl font-bold tracking-tighter uppercase">
-                    AIR <span className="text-cyan-400">//</span> BLOG
-                </div>
-                <div className="text-[10px] uppercase tracking-widest text-zinc-500 hidden md:block">
-                    System Status: <span className="text-cyan-400">Online</span>
-                </div>
-            </header>
+            <Header />
 
             <main className="flex-1 flex flex-col items-center justify-center text-center z-10 max-w-4xl">
                 <div className="mb-4 text-xs tracking-[0.3em] uppercase text-cyan-400 animate-pulse">
