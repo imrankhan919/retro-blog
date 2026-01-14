@@ -17,7 +17,7 @@ const blogSlice = createSlice({
     name: 'blog',
     initialState,
     reducers: {
-        edit: (state, action) => {
+        editBlog: (state, action) => {
             return {
                 ...state,
                 edit: { blog: action.payload, isEdit: true },
@@ -117,7 +117,7 @@ const blogSlice = createSlice({
 
 
 export default blogSlice.reducer
-export const { edit } = blogSlice.actions
+export const { editBlog } = blogSlice.actions
 
 
 // FETCH BLOGS

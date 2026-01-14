@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import NewEntryModal from '../components/NewEntryModal'
-import { edit, getBlog, removeBlog } from '../features/blogs/blogSlice'
+import { editBlog, getBlog, removeBlog } from '../features/blogs/blogSlice'
 import Loader from '../components/Loader'
 import { toast } from 'react-toastify'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -9,14 +9,16 @@ import { useNavigate, useParams } from 'react-router-dom'
 const SingleBlog = () => {
 
     const { user } = useSelector(state => state.auth)
-    const { blog, isLoading, isSuccess, isError, message } = useSelector(state => state.blog)
+    const { blog, isLoading, isSuccess, isError, message, edit } = useSelector(state => state.blog)
 
     const { id } = useParams()
     const dispatch = useDispatch()
     const navigate = useNavigate()
 
     const handleEdit = () => {
-        dispatch(edit(blog))
+        if (!edit.isEdit) {
+            dispatch(editBlog(blog))
+        }
     }
 
     const handleRemove = (id) => {
