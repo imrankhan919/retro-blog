@@ -1,20 +1,27 @@
 import React, { useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import NewEntryModal from '../components/NewEntryModal'
-import { edit, getBlog } from '../features/blogs/blogSlice'
+import { edit, getBlog, removeBlog } from '../features/blogs/blogSlice'
 import Loader from '../components/Loader'
 import { toast } from 'react-toastify'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 
 const SingleBlog = () => {
 
+    const { user } = useSelector(state => state.auth)
     const { blog, isLoading, isSuccess, isError, message } = useSelector(state => state.blog)
 
     const { id } = useParams()
     const dispatch = useDispatch()
+    const navigate = useNavigate()
 
     const handleEdit = () => {
         dispatch(edit(blog))
+    }
+
+    const handleRemove = (id) => {
+        dispatch(removeBlog(id))
+        navigate("/blogs")
     }
 
 
@@ -75,17 +82,24 @@ const SingleBlog = () => {
                     </div>
                 </article>
 
-                <div className="flex flex-wrap gap-4 border-t border-white/10 pt-8">
-                    <button onClick={handleEdit}>
-                        <NewEntryModal editMode={true} />
-                    </button>
-                    <button className="px-6 py-2 border border-red-500 text-red-500 text-[10px] font-bold uppercase tracking-widest hover:bg-red-500/10 transition-colors">
-                        Purge File
-                    </button>
-                    <button className="px-6 py-2 border border-muted text-muted text-[10px] font-bold uppercase tracking-widest ml-auto hover:text-foreground transition-colors">
-                        Share a
-                    </button>
-                </div>
+                {
+                    user._id === blog.user && (
+                        <>
+                            <div className="flex flex-wrap gap-4 border-t border-white/10 pt-8">
+                                <button onClick={handleEdit}>
+                                    <NewEntryModal editMode={true} />
+                                </button>
+                                <button onClick={() => handleRemove(blog._id)} className="px-6 py-2 border border-red-500 text-red-500 text-[10px] font-bold uppercase tracking-widest hover:bg-red-500/10 transition-colors">
+                                    Delete File
+                                </button>
+                                <button className="px-6 py-2 border border-muted text-muted text-[10px] font-bold uppercase tracking-widest ml-auto hover:text-foreground transition-colors">
+                                    Share a
+                                </button>
+                            </div>
+                        </>
+                    )
+                }
+
             </div>
         </div>
     )

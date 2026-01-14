@@ -1,13 +1,18 @@
 import { useState, useEffect } from "react"
 import { Edit, Plus, X } from "lucide-react"
 import { useDispatch, useSelector } from "react-redux"
+import { addBlog, updateBlog } from "../features/blogs/blogSlice"
+import { toast } from "react-toastify"
+import Loader from "./Loader"
+import { useNavigate } from "react-router-dom"
 
 
 const NewEntryModal = ({ editMode = false }) => {
 
-    const { edit } = useSelector(state => state.blog)
+    const { edit, isSuccess, isLoading, isError, message } = useSelector(state => state.blog)
 
     const dispatch = useDispatch()
+    const navigate = useNavigate()
 
     const [formData, setFormData] = useState({ title: "", description: "", author: "" })
 
@@ -23,9 +28,21 @@ const NewEntryModal = ({ editMode = false }) => {
     }
 
 
+
     const handleSubmit = (e) => {
         e.preventDefault()
-        closeModal()
+
+        !edit.isEdit ?
+            // Add Blog
+            dispatch(addBlog(formData)) :
+            // Update Blog
+            dispatch(updateBlog({ _id: edit.blog._id, title, description, author }))
+
+        if (isSuccess) {
+            closeModal()
+            navigate("/blogs")
+        }
+
     }
 
 
@@ -43,10 +60,22 @@ const NewEntryModal = ({ editMode = false }) => {
 
     useEffect(() => {
 
+        console.log("Runs Again")
         setFormData(edit.blog)
 
+        if (isError && message) {
+            toast.error(message, { position: "top-center", theme: "dark" })
+        }
 
-    }, [edit])
+    }, [edit, isError, message])
+
+
+    if (isLoading) {
+        return <Loader />
+    }
+
+
+
 
     return (
         <>
@@ -131,7 +160,7 @@ const NewEntryModal = ({ editMode = false }) => {
                                     />
                                 </div>
 
-                                <div className="grid grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 gap-4">
                                     <div className="space-y-2">
                                         <label className="text-[10px] uppercase tracking-widest text-zinc-500 ml-1">Source // Author</label>
                                         <input
@@ -140,16 +169,6 @@ const NewEntryModal = ({ editMode = false }) => {
                                             onChange={handleChange}
                                             className="w-full bg-white/5 border border-white/10 px-4 h-12 outline-none focus:border-cyan-400 transition-colors placeholder:text-zinc-700"
                                             placeholder="Arch_V0"
-                                        />
-                                    </div>
-                                    <div className="space-y-2">
-                                        <label className="text-[10px] uppercase tracking-widest text-zinc-500 ml-1">Temporal // Date</label>
-                                        <input
-                                            name="createdAt"
-                                            value={Date.now()}
-                                            onChange={handleChange}
-                                            className="w-full bg-white/5 border border-white/10 px-4 h-12 outline-none focus:border-cyan-400 transition-colors"
-                                            defaultValue="2026.01.02"
                                         />
                                     </div>
                                 </div>
